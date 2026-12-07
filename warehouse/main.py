@@ -1,4 +1,4 @@
-"""Two services in one process: inventory holds stock, shipping books couriers. A third, giftwrap,
+"""Two services in one process: inventory holds stock, shipping books drivers. A third, giftwrap,
 answers but is not registered, so that it can be plugged in while a flow waits for it."""
 import json
 import os
@@ -48,7 +48,7 @@ def book(db, key, step, body):
     city = body["input"].get("city", "Wien")
     courier = db.execute("select * from couriers where city = ?", (city,)).fetchone()
     if not courier or courier["free"] < 1:
-        raise Refused(f"no courier is free in {city}")
+        raise Refused(f"no driver is free in {city}")
     db.execute("update couriers set free = free - 1 where city = ?", (city,))
     tracking = uuid.uuid4().hex[:10]
     db.execute("insert into bookings values (?, ?, ?, ?)", (key, body["correlationId"], city, tracking))
