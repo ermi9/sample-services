@@ -7,7 +7,7 @@ They use no library of the engine and never see Kafka. Each has its own SQLite d
 | Service | Process | Language | A step | Its undo |
 |---|---|---|---|---|
 | `inventory` | warehouse | Python | takes items from stock | puts them back |
-| `shipping` | warehouse | Python | books a courier in a city | frees the courier |
+| `shipping` | warehouse | Python | books a driver in a city | frees the driver |
 | `payment` | shop | JavaScript | charges a customer, or gives loyalty points | refunds, or takes the points back |
 | `orders` | shop | JavaScript | confirms the order | deletes it |
 | `giftwrap` | warehouse | Python | wraps | unwraps; registered only by the showcase |
@@ -47,7 +47,7 @@ off elsewhere.
 | `reply_lost_once` | the work was done but the answer lost: charged once |
 | `reply_always_lost` | nobody knows whether it was charged: undone either way |
 | `work_after_undo` | an attempt that comes to life after its undo is refused |
-| `undo_fails_then_works`, `undo_parked` | an undo is retried, then parked until a person tries again |
+| `undo_fails_then_works`, `undo_parked` | an undo is retried, then stopped until a person tries again |
 | `join_times_out` | a late branch undoes its own work |
 | `loop_completes`, `loop_fails_midway`, `loop_limit` | loops, undone round by round |
 | `delivered_twice` | Kafka delivers a step and an undo twice |
@@ -59,10 +59,10 @@ Two larger flows put the cases together:
 
 | Flow | Cases | What is in it |
 |---|---|---|
-| `order-with-giftwrap-installments-and-parallel-delivery` | `all_*` | a choice, a late-bound service, a loop with a limit, a fork with a choice in a branch, a join with a timeout, services that run several steps, a step after the join |
+| `order-with-giftwrap-installments-and-parallel-delivery` | `all_*` | a choice, a service that is not there yet, a loop with a limit, a fork with a choice in a branch, a join with a timeout, services that run several steps, a step after the join |
 | `charge-and-reward-then-ship-then-aftercare-two-forks` | `forks_*` | two forks in a row, the first with both branches at one service |
 
 A step is called after its service where the flow has one task on it, and after the task's id otherwise.
 
 By hand, in the editor: run `checkout` with `{"sku": "pen", "quantity": 2, "city": "Atlantis"}` to
-see a branch fail, since no courier serves Atlantis.
+see a branch fail, since no driver serves Atlantis.

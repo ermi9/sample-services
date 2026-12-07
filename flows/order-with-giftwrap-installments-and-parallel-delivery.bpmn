@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:choreo="http://eda.com/choreography" id="order-with-giftwrap-installments-and-parallel-delivery-definitions" targetNamespace="http://eda.com/flows">
   <bpmn:process id="order-with-giftwrap-installments-and-parallel-delivery" isExecutable="true" choreo:joinTimeout="PT6S" choreo:maxIterations="5">
-    <bpmn:documentation>Everything in one flow: a choice, a late-bound service behind it, a loop with a limit, a fork with a choice inside a branch, a join with a timeout, services that run several steps, and a step after the join.</bpmn:documentation>
+    <bpmn:documentation>Everything in one flow: a choice, a service behind it that is not there yet, a loop with a limit, a fork with a choice inside a branch, a join with a timeout, services that run several steps, and a step after the join.</bpmn:documentation>
     <bpmn:startEvent id="start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
     <bpmn:serviceTask id="Task_reserve" name="reserve stock" choreo:service="inventory"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="gift" name="400 or more?" default="f4"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing><bpmn:outgoing>f4</bpmn:outgoing></bpmn:exclusiveGateway>
@@ -11,9 +11,9 @@
     <bpmn:exclusiveGateway id="paid" name="paid off?" default="f9"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing><bpmn:outgoing>f9</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_loyalty" name="give loyalty points" choreo:service="payment"><bpmn:incoming>f8</bpmn:incoming><bpmn:outgoing>f10</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:parallelGateway id="fork"><bpmn:incoming>f10</bpmn:incoming><bpmn:outgoing>f11</bpmn:outgoing><bpmn:outgoing>f17</bpmn:outgoing></bpmn:parallelGateway>
-    <bpmn:serviceTask id="Task_book" name="book courier" choreo:service="shipping"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f12</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_book" name="book driver" choreo:service="shipping"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f12</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="far" name="Graz?" default="f14"><bpmn:incoming>f12</bpmn:incoming><bpmn:outgoing>f13</bpmn:outgoing><bpmn:outgoing>f14</bpmn:outgoing></bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Task_second_leg" name="book second courier" choreo:service="shipping"><bpmn:incoming>f13</bpmn:incoming><bpmn:outgoing>f15</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_second_leg" name="book second driver" choreo:service="shipping"><bpmn:incoming>f13</bpmn:incoming><bpmn:outgoing>f15</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:exclusiveGateway id="booked"><bpmn:incoming>f14</bpmn:incoming><bpmn:incoming>f15</bpmn:incoming><bpmn:outgoing>f16</bpmn:outgoing></bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Task_spare" name="reserve spare" choreo:service="inventory"><bpmn:incoming>f17</bpmn:incoming><bpmn:outgoing>f18</bpmn:outgoing></bpmn:serviceTask>
     <bpmn:serviceTask id="Task_loyalty_spare" name="points for spare" choreo:service="payment"><bpmn:incoming>f18</bpmn:incoming><bpmn:outgoing>f19</bpmn:outgoing></bpmn:serviceTask>

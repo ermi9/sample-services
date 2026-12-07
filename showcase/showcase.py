@@ -1,6 +1,6 @@
 """Runs every compensation case against the live system and checks the services' own data.
 
-After a case that must be undone, stock, balances, points, couriers and orders are what they were
+After a case that must be undone, stock, balances, points, drivers and orders are what they were
 before it. After one that completes, they changed by exactly one order. Usage: showcase.py [case ...]
 """
 import concurrent.futures
@@ -125,7 +125,7 @@ def last_step_fails():
 
 
 def branch_fails():
-    """No courier in Atlantis: the finished sibling branch is undone latest first, then the step before the fork."""
+    """No driver in Atlantis: the finished sibling branch is undone latest first, then the step before the fork."""
     before = state()
     run = start("checkout", city="Atlantis", faults=fault("shipping", "slow", ms=2500))
     ends(run, "COMPENSATED")
@@ -204,11 +204,11 @@ def undo_fails_then_works():
 
 
 def undo_parked():
-    """An undo never works: it is parked and inventory waits, until a person fixes it and tries again."""
+    """An undo never works: it stops and inventory waits, until a person fixes it and tries again."""
     before = state()
     run = start("pickup", faults=fault("orders", "error") + fault("payment", "undo-down"))
     ends(run, "PARKED", 400)
-    assert not did(run, "undone"), "something was undone past the parked undo"
+    assert not did(run, "undone"), "something was undone past the undo that stopped"
     call("POST", f"{SHOP}/payment/heal")
     call("POST", f"{ENGINE}/api/runs/{run}/undo", {})
     ends(run, "COMPENSATED")
@@ -395,7 +395,7 @@ def put_back_after(run, before):
 
 
 def all_happy():
-    """[all in one] Two installments, Graz: the loop runs twice and the branch's choice books a second courier."""
+    """[all in one] Two installments, Graz: the loop runs twice and the branch's choice books a second driver."""
     run = start(ALL_IN_ONE, city="Graz", installments=2)
     ends(run, "COMPLETED")
     done = steps(run, "done")
@@ -413,7 +413,7 @@ def all_branch_refused():
 
 
 def all_sibling_skipped():
-    """[all in one] The courier is refused while the spare is being reserved: its points step is skipped."""
+    """[all in one] The driver is refused while the spare is being reserved: its points step is skipped."""
     before = state()
     run = start(ALL_IN_ONE, city="Atlantis", faults=fault("Task_spare", "slow", ms=3000))
     put_back_after(run, before)
@@ -456,7 +456,7 @@ def all_gift_comes():
 
 
 def all_join_times_out():
-    """[all in one] The courier is booked after the join gave up: the late branch undoes its own booking."""
+    """[all in one] The driver is booked after the join gave up: the late branch undoes its own booking."""
     before = state()
     run = start(ALL_IN_ONE, faults=fault("Task_book", "slow", ms=9000))
     ends(run, "COMPENSATED")
@@ -484,7 +484,7 @@ def all_reply_lost():
 
 
 def all_undo_parked():
-    """[all in one] Undoing the courier never works: earlier steps wait until a person has it tried again."""
+    """[all in one] Undoing the driver never works: earlier steps wait until a person has it tried again."""
     before = state()
     run = start(ALL_IN_ONE, faults=fault("Task_loyalty_bonus", "error") + fault("Task_book", "undo-down"))
     ends(run, "PARKED", 400)
@@ -511,7 +511,7 @@ def forks_first_refused():
 
 
 def forks_last_fails():
-    """[two forks] The last step fails: second fork, courier, first fork, stock, in that order."""
+    """[two forks] The last step fails: second fork, driver, first fork, stock, in that order."""
     before = state()
     run = start(TWO_FORKS, faults=fault("orders", "error"))
     undone = put_back_after(run, before)
