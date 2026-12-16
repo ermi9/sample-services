@@ -1,5 +1,6 @@
 """Two services in one process: inventory holds stock, shipping books drivers. A third, giftwrap,
-answers but is not registered, so that it can be plugged in while a flow waits for it."""
+answers but is not registered, so that it can be plugged in while a flow waits for it. A fourth,
+relay, does nothing but keep the contract, so a benchmark can measure what each step costs."""
 import json
 import os
 import threading
@@ -82,8 +83,11 @@ giftwrap = Participant("giftwrap", "create table if not exists wrapped (key text
                        lambda db, key, step, body: db.execute("delete from wrapped where key = ?", (key,)),
                        lambda db: {"wrapped": db.execute("select count(*) from wrapped").fetchone()[0]})
 
+relay = Participant("relay", "", lambda db, key, step, body: {"relayed": step},
+                    lambda db, key, step, body: None, lambda db: {})
+
 app = FastAPI(title="warehouse")
-for participant in (inventory, shipping, giftwrap):
+for participant in (inventory, shipping, giftwrap, relay):
     app.mount("/" + participant.name, participant.app)
 
 
@@ -103,5 +107,5 @@ def register(name):
             time.sleep(5)
 
 
-for registered in ("inventory", "shipping"):
+for registered in ("inventory", "shipping", "relay"):
     threading.Thread(target=register, args=(registered,), daemon=True).start()
