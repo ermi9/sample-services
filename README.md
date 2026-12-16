@@ -11,6 +11,7 @@ They use no library of the engine and never see Kafka. Each has its own SQLite d
 | `payment` | shop | JavaScript | charges a customer, or gives loyalty points | refunds, or takes the points back |
 | `orders` | shop | JavaScript | confirms the order | deletes it |
 | `giftwrap` | warehouse | Python | wraps | unwraps; registered only by the showcase |
+| `relay` | warehouse | Python | nothing but the contract, for measuring what a step costs | nothing |
 
 ## Write your own
 
