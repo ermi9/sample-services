@@ -12,6 +12,7 @@ They use no library of the engine and never see Kafka. Each has its own SQLite d
 | `orders` | shop | JavaScript | confirms the order | deletes it |
 | `giftwrap` | warehouse | Python | wraps | unwraps; registered only by the showcase |
 | `relay` | warehouse | Python | nothing but the contract, for measuring what a step costs | nothing |
+| `relay-1` … `relay-n` | warehouse | Python | the same, one service each, when `RELAYS=n` is set (for the stress test) | nothing |
 
 ## Write your own
 
