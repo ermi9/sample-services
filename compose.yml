@@ -13,6 +13,7 @@ services:
       DISCOVERY_URL: http://discovery:8080
       PUBLIC_URL: http://warehouse:9000
       FAULTS: ${FAULTS:-off}
+      RELAYS: ${RELAYS:-0}
     volumes: [warehouse-data:/data]
 
   shop:

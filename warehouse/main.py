@@ -86,8 +86,14 @@ giftwrap = Participant("giftwrap", "create table if not exists wrapped (key text
 relay = Participant("relay", "", lambda db, key, step, body: {"relayed": step},
                     lambda db, key, step, body: None, lambda db: {})
 
+# RELAYS=n adds n more relays, relay-1 to relay-n, each its own service to discovery and the engine,
+# so a stress test can grow the number of services a flow goes through.
+relays = [Participant(f"relay-{i}", "", lambda db, key, step, body: {"relayed": step},
+                      lambda db, key, step, body: None, lambda db: {})
+          for i in range(1, int(os.environ.get("RELAYS", "0")) + 1)]
+
 app = FastAPI(title="warehouse")
-for participant in (inventory, shipping, giftwrap, relay):
+for participant in (inventory, shipping, giftwrap, relay, *relays):
     app.mount("/" + participant.name, participant.app)
 
 
@@ -107,5 +113,5 @@ def register(name):
             time.sleep(5)
 
 
-for registered in ("inventory", "shipping", "relay"):
+for registered in ("inventory", "shipping", "relay", *(relay.name for relay in relays)):
     threading.Thread(target=register, args=(registered,), daemon=True).start()
